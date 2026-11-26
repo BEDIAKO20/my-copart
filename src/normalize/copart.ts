@@ -86,6 +86,14 @@ export const copartNormalizer: Normalizer<ProductRecord> = {
 
     normalize(record: ProductRecord): NormalizedListing | null {
         const specs = keyValueListToObject(record?.specs);
+        for (const [key, value] of Object.entries(specs)) {
+            const match = key.match(/^vehicle\s+(year|make|model)$/i);
+            if (!match) continue;
+
+            const canonicalKey = match[1][0].toUpperCase() + match[1].slice(1).toLowerCase();
+            if (!specs[canonicalKey]) specs[canonicalKey] = value;
+            delete specs[key];
+        }
 
         // The lot number is Copart's listing id. Fall back to the URL when the
         // API came back empty, since /lot/<id>/ is always present.

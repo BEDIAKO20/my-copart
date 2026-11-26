@@ -4,10 +4,10 @@
 -- the backfill script + legacy normalizer have been removed along with them.
 
 -- DropForeignKey
-ALTER TABLE "lot_images" DROP CONSTRAINT "lot_images_lot_id_fkey";
+ALTER TABLE IF EXISTS "lot_images" DROP CONSTRAINT IF EXISTS "lot_images_lot_id_fkey";
 
 -- DropTable
-DROP TABLE "lot_images";
+DROP TABLE IF EXISTS "lot_images";
 
 -- DropTable
-DROP TABLE "lots";
+DROP TABLE IF EXISTS "lots";

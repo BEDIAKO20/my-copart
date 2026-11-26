@@ -19,6 +19,14 @@ async function main() {
 
     const prisma = getPrisma();
 
+    const legacyTables = await prisma.$queryRaw<{ lots: string | null; lot_images: string | null }[]>`
+        SELECT to_regclass('public.lots')::text AS lots,
+               to_regclass('public.lot_images')::text AS lot_images`;
+    const legacy = legacyTables[0];
+    console.log("─── legacy table check ─────────────────────────────────────");
+    console.log(`  lots       ${legacy?.lots ?? "absent"}`);
+    console.log(`  lot_images ${legacy?.lot_images ?? "absent"}`);
+
     const counts = {
         products: await prisma.product.count(),
         category: await prisma.category.count(),

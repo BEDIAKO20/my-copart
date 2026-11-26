@@ -207,6 +207,7 @@ enum CurrentBidStatus {
 /// Everything a site reports that isn't a `products` column: VIN, odometer,
 /// screen size, RAM, weight, ingredients — whatever the next website invents.
 /// Key/value keeps the main table stable no matter how many sites get added.
+/// Vehicle attributes use the canonical keys "Year", "Make", and "Model".
 model Spec {
   id        String @id @default(uuid(7)) @db.Uuid
   productId String @map("product_id") @db.Uuid

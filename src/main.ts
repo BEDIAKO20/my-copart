@@ -162,6 +162,10 @@ function filenameFromUrl(url: string): string {
     return path.basename(withoutQuery);
 }
 
+function fullSizeImageUrl(url: string): string {
+    return url.replace(/_thb(?=\.[a-z]+(?:[?#]|$))/i, "_ful");
+}
+
 async function downloadImages(urls: string[], lotNumber: string): Promise<ImageAsset[]> {
     const imageUrls = urls.filter((u) => IMAGE_EXT_RE.test(u));
     if (imageUrls.length === 0) return [];
@@ -171,20 +175,33 @@ async function downloadImages(urls: string[], lotNumber: string): Promise<ImageA
 
     const assets: ImageAsset[] = [];
     for (const original of imageUrls) {
-        const filename = filenameFromUrl(original);
-        const relativePath = path.join(destDir, filename).replace(/\\/g, "/");
-
         try {
-            const res = await fetch(original);
-            if (!res.ok) {
-                log.warning(`  Image download failed (${res.status}): ${original}`);
+            const preferred = fullSizeImageUrl(original);
+            const candidates = preferred === original ? [original] : [preferred, original];
+            let downloadedUrl = original;
+            let buffer: Buffer | null = null;
+
+            for (const candidate of candidates) {
+                const res = await fetch(candidate);
+                if (!res.ok) {
+                    log.warning(`  Image download failed (${res.status}): ${candidate}`);
+                    continue;
+                }
+                downloadedUrl = candidate;
+                buffer = Buffer.from(await res.arrayBuffer());
+                break;
+            }
+
+            if (!buffer) {
                 continue;
             }
-            const buffer = Buffer.from(await res.arrayBuffer());
+
+            const filename = filenameFromUrl(downloadedUrl);
+            const relativePath = path.join(destDir, filename).replace(/\\/g, "/");
             await writeFile(path.join(destDir, filename), buffer);
 
             assets.push({
-                original,
+                original: downloadedUrl,
                 path: relativePath,
                 httpUrl: `${IMAGE_BASE_URL}/${relativePath}`,
                 size: buffer.byteLength,

@@ -31,6 +31,7 @@
         "db:studio": "prisma studio",
         "db:import": "tsx src/db/import.ts",
         "db:check": "tsx src/db/check.ts",
+        "db:cleanup-legacy": "tsx src/db/cleanup-legacy.ts",
         "db:archive": "tsx src/db/archive.ts",
         "db:archive:setup": "tsx src/db/archive-setup.ts",
         "api": "tsx watch src/server.ts",
